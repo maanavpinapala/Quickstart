@@ -10,7 +10,6 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-//chatgpt program
 @Autonomous(name = "autowithshoot")
 public class autowithshoot extends LinearOpMode {
     private DcMotor LF, RF, LB, RB;

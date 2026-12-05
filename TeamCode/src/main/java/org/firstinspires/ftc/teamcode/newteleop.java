@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -8,11 +10,18 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
 
+import dev.nextftc.control.ControlSystem;
+import dev.nextftc.control.KineticState;
+
 
 @TeleOp(name = "newteleop")
 public class newteleop extends LinearOpMode {
     private DcMotor LF,RF,LB,RB;
-    private DcMotorEx shooter;
+    public static double p=1.1,i=0,d=0;
+    public static double v=0,a=0,s=0;
+    private ControlSystem cs;
+    private DcMotorEx flywheel;
+    public static double targetTicksPerSecond=300;
     private DcMotor Intake, Rotate;
 
     private CRServo BackIntake;
@@ -26,9 +35,18 @@ public class newteleop extends LinearOpMode {
         RF=hardwareMap.get(DcMotor.class, "RF");
         LB=hardwareMap.get(DcMotor.class, "LB");
         RB=hardwareMap.get(DcMotor.class, "RB");
-        shooter=hardwareMap.get(DcMotorEx.class, "shooter");
         Intake=hardwareMap.get(DcMotor.class, "Intake");
         Rotate=hardwareMap.get(DcMotor.class, "Rotate");
+
+        flywheel = hardwareMap.get(DcMotorEx.class,"shooter");
+        flywheel.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        flywheel.setDirection(DcMotor.Direction.REVERSE);
+        flywheel.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        cs =  ControlSystem.builder()
+                .velPid(p, i, d)
+                //.basicFF(v,a,s)
+                .build();
+        telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
         BackIntake = hardwareMap.get(CRServo.class, "BackIntake");
 
@@ -37,7 +55,6 @@ public class newteleop extends LinearOpMode {
         LF.setDirection(DcMotor.Direction.REVERSE);
         RF.setDirection(DcMotor.Direction.FORWARD);
 
-        shooter.setDirection(DcMotor.Direction.REVERSE);
 
         Rotate.setDirection(DcMotor.Direction.FORWARD);
 //        BackIntake.setDirection(CRServo.Direction.FORWARD);
@@ -47,12 +64,11 @@ public class newteleop extends LinearOpMode {
         LB.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         RF.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         RB.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         Intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         Rotate.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         Intake.setDirection(DcMotor.Direction.FORWARD);
-
+        targetTicksPerSecond=1500;
 
         telemetry.addLine("Robot Ready");
         telemetry.update();
@@ -72,6 +88,15 @@ public class newteleop extends LinearOpMode {
 //                 continue;
 //                 RB.setPower(1.0);
 //             }
+            cs.setGoal(new KineticState(0,targetTicksPerSecond));
+            KineticState current = new KineticState(flywheel.getCurrentPosition(), Math.abs(flywheel.getVelocity()));
+            double output = cs.calculate(current);
+            double output2= cs.calculate();
+            flywheel.setPower(output);
+            telemetry.addData("motor current speed",Math.abs(flywheel.getVelocity()));
+            telemetry.addData("target",targetTicksPerSecond);
+            telemetry.addData("output",output);
+            telemetry.addData("output2",output2);
             double y = -gamepad1.left_stick_y; // Remember, Y stick value is reversed
             double x = gamepad1.left_stick_x * 1.1; // Counteract imperfect strafing
             double rx = gamepad1.right_stick_x;
@@ -110,19 +135,18 @@ public class newteleop extends LinearOpMode {
                 Rotate.setPower(0);
             }
             if(gamepad2.dpad_up){
-                shooter.setVelocity(1500);
+                targetTicksPerSecond=1600;
             }
             if(gamepad2.dpad_left){
-                shooter.setVelocity(1250);
+                targetTicksPerSecond=1400;
             }
             if(gamepad2.dpad_right){
-                shooter.setVelocity(1000);
+                targetTicksPerSecond=1500;
             }
             if(gamepad2.dpad_down){
-                shooter.setVelocity(0);
+                targetTicksPerSecond=0;
             }
 //            sleep(200);
-            telemetry.addData("Flywheel Velocity", shooter.getVelocity());
             telemetry.update();
 
         }

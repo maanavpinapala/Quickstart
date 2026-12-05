@@ -3,22 +3,24 @@ package org.firstinspires.ftc.teamcode;
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
-import com.bylazar.configurables.annotations.Configurable;
-import com.bylazar.telemetry.PanelsTelemetry;
+//import com.bylazar.configurables.annotations.Configurable;
+//import com.bylazar.telemetry.PanelsTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 
 import dev.nextftc.control.ControlSystem;
 import dev.nextftc.control.KineticState;
 
 
 @Config
-@Configurable
+//@Configurable
 @TeleOp(name="velpid")
 public class pidtesting extends OpMode {
-    public static double p=0,i=0,d=0;
+    public static double p=1.1,i=0,d=0;
     public static double v=0,a=0,s=0;
     private ControlSystem cs;
     private DcMotorEx flywheel;
@@ -33,7 +35,7 @@ public class pidtesting extends OpMode {
                 .velPid(p, i, d)
                 //.basicFF(v,a,s)
                 .build();
-        telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry(), PanelsTelemetry.INSTANCE.getFtcTelemetry());
+        telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
     }
     @Override
