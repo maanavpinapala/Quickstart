@@ -17,14 +17,14 @@ import dev.nextftc.control.KineticState;
 @TeleOp(name = "newteleop")
 public class newteleop extends LinearOpMode {
     private DcMotor LF,RF,LB,RB;
-    public static double p=1.1,i=0,d=0;
+    public static double p=0.5,i=0.005,d=0;
     public static double v=0,a=0,s=0;
     private ControlSystem cs;
     private DcMotorEx flywheel;
-    public static double targetTicksPerSecond=300;
+    public static double targetTicksPerSecond=800;
     private DcMotor Intake, Rotate;
 
-    private CRServo BackIntake;
+    private CRServo BackIntake,ShooterServo;
 
     double speedDivisor = 1;
 
@@ -38,6 +38,7 @@ public class newteleop extends LinearOpMode {
         Intake=hardwareMap.get(DcMotor.class, "Intake");
         Rotate=hardwareMap.get(DcMotor.class, "Rotate");
 
+        ShooterServo = hardwareMap.get(CRServo.class, "ShooterServo");
         flywheel = hardwareMap.get(DcMotorEx.class,"shooter");
         flywheel.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         flywheel.setDirection(DcMotor.Direction.REVERSE);
@@ -57,7 +58,7 @@ public class newteleop extends LinearOpMode {
 
 
         Rotate.setDirection(DcMotor.Direction.FORWARD);
-//        BackIntake.setDirection(CRServo.Direction.FORWARD);
+        ShooterServo.setDirection(CRServo.Direction.REVERSE);
 
 
         LF.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -68,7 +69,7 @@ public class newteleop extends LinearOpMode {
         Rotate.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         Intake.setDirection(DcMotor.Direction.FORWARD);
-        targetTicksPerSecond=1500;
+        targetTicksPerSecond=0;
 
         telemetry.addLine("Robot Ready");
         telemetry.update();
@@ -84,19 +85,27 @@ public class newteleop extends LinearOpMode {
 
         while (opModeIsActive()) {
 //             if(1+1==2){
+//                 flywheel.setPower(1.0);
 //                 BackIntake.setPower(1.0);
 //                 continue;
 //                 RB.setPower(1.0);
 //             }
-            cs.setGoal(new KineticState(0,targetTicksPerSecond));
-            KineticState current = new KineticState(flywheel.getCurrentPosition(), Math.abs(flywheel.getVelocity()));
-            double output = cs.calculate(current);
-            double output2= cs.calculate();
+            double output,output2=0;
+            if(targetTicksPerSecond!=0) {
+                cs.setGoal(new KineticState(0, targetTicksPerSecond));
+                KineticState current = new KineticState(flywheel.getCurrentPosition(), Math.abs(flywheel.getVelocity()));
+                output = cs.calculate(current);
+                output2 = cs.calculate();
+            }
+            else{
+                output=0;
+            }
+
             flywheel.setPower(output);
-            telemetry.addData("motor current speed",Math.abs(flywheel.getVelocity()));
-            telemetry.addData("target",targetTicksPerSecond);
-            telemetry.addData("output",output);
-            telemetry.addData("output2",output2);
+                telemetry.addData("motor current speed",Math.abs(flywheel.getVelocity()));
+                telemetry.addData("target",targetTicksPerSecond);
+                telemetry.addData("output",output);
+                telemetry.addData("output2",output2);
             double y = -gamepad1.left_stick_y; // Remember, Y stick value is reversed
             double x = gamepad1.left_stick_x * 1.1; // Counteract imperfect strafing
             double rx = gamepad1.right_stick_x;
@@ -120,7 +129,7 @@ public class newteleop extends LinearOpMode {
 
             Intake.setPower(gamepad2.right_trigger-gamepad2.left_trigger);
             BackIntake.setPower(gamepad2.right_trigger-gamepad2.left_trigger);
-
+            ShooterServo.setPower(gamepad2.right_trigger-gamepad2.left_trigger);
 
 
 
@@ -138,10 +147,10 @@ public class newteleop extends LinearOpMode {
                 targetTicksPerSecond=1600;
             }
             if(gamepad2.dpad_left){
-                targetTicksPerSecond=1400;
+                targetTicksPerSecond=800;
             }
             if(gamepad2.dpad_right){
-                targetTicksPerSecond=1500;
+                targetTicksPerSecond=1250;
             }
             if(gamepad2.dpad_down){
                 targetTicksPerSecond=0;

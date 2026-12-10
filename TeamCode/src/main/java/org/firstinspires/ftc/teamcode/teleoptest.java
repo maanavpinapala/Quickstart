@@ -12,6 +12,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 public class teleoptest extends LinearOpMode {
     private DcMotor LF,RF,LB,RB, shooter;
     private DcMotor Intake, Rotate;
+    private CRServo ShooterServo;
 
     private CRServo BackIntake;
 
@@ -25,10 +26,12 @@ public class teleoptest extends LinearOpMode {
         LB=hardwareMap.get(DcMotor.class, "LB");
         RB=hardwareMap.get(DcMotor.class, "RB");
         shooter=hardwareMap.get(DcMotor.class, "shooter");
+
         Intake=hardwareMap.get(DcMotor.class, "Intake");
         Rotate=hardwareMap.get(DcMotor.class, "Rotate");
 
         BackIntake = hardwareMap.get(CRServo.class, "BackIntake");
+        ShooterServo = hardwareMap.get(CRServo.class, "ShooterServo");
 
         LB.setDirection(DcMotor.Direction.REVERSE);
         RB.setDirection(DcMotor.Direction.FORWARD);
@@ -89,24 +92,30 @@ public class teleoptest extends LinearOpMode {
             if (gamepad1.a) {
                 Intake.setPower(1.0);
                 BackIntake.setPower(1.0);
+                ShooterServo.setPower(1.0);
             }
             else if(gamepad1.y) {
                 Intake.setPower(-1.0);
                 BackIntake.setPower(-1.0);
+                ShooterServo.setPower(-1.0);
             }
             else{
                 Intake.setPower(0);
                 BackIntake.setPower(0);
+                ShooterServo.setPower(0);
             }
 
             if(gamepad1.b){
                 BackIntake.setPower(1.0);
+                ShooterServo.setPower(1.0);
             }
             else if(gamepad1.x){
                 BackIntake.setPower(-1.0);
+                ShooterServo.setPower(-1.0);
             }
             else{
                 BackIntake.setPower(0);
+                ShooterServo.setPower(0);
             }
 
             if(gamepad2.left_bumper){
@@ -125,8 +134,6 @@ public class teleoptest extends LinearOpMode {
             else{
                 shooter.setPower(0);
             }
-//            sleep(200);
-            // telemetry.addData("Intake", gamepad1.a ? "in" : (gamepad1.b ? "out":"nothing"));
             telemetry.update();
 
         }

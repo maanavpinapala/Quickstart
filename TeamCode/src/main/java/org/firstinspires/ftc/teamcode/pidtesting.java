@@ -20,7 +20,7 @@ import dev.nextftc.control.KineticState;
 //@Configurable
 @TeleOp(name="velpid")
 public class pidtesting extends OpMode {
-    public static double p=1.1,i=0,d=0;
+    public static double p=0.5,i=0.005,d=0;
     public static double v=0,a=0,s=0;
     private ControlSystem cs;
     private DcMotorEx flywheel;
