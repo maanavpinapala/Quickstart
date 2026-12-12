@@ -10,6 +10,8 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
 
+import org.intellij.lang.annotations.Flow;
+
 import dev.nextftc.control.ControlSystem;
 import dev.nextftc.control.KineticState;
 
@@ -24,7 +26,8 @@ public class newteleop extends LinearOpMode {
     public static double targetTicksPerSecond=800;
     private DcMotor Intake, Rotate;
 
-    private CRServo BackIntake,ShooterServo;
+    private CRServo ShooterServo;
+    private Servo FlowerServo;
 
     double speedDivisor = 1;
 
@@ -49,8 +52,8 @@ public class newteleop extends LinearOpMode {
                 .build();
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
-        BackIntake = hardwareMap.get(CRServo.class, "BackIntake");
-
+        FlowerServo = hardwareMap.get(Servo.class, "flowerservo");
+        FlowerServo.setDirection(Servo.Direction.REVERSE);
         LB.setDirection(DcMotor.Direction.REVERSE);
         RB.setDirection(DcMotor.Direction.FORWARD);
         LF.setDirection(DcMotor.Direction.REVERSE);
@@ -80,32 +83,18 @@ public class newteleop extends LinearOpMode {
     public void runOpMode() {
 
         Init();
-
+        int t=0;
         waitForStart();
-
+        double pos=0.5;
         while (opModeIsActive()) {
 //             if(1+1==2){
-//                 flywheel.setPower(1.0);
-//                 BackIntake.setPower(1.0);
+//                 FlowerServo.setPosition(1);
+//                 sleep(2000);
+//                 FlowerServo.setPosition(0);
+//                 sleep(2000);
 //                 continue;
-//                 RB.setPower(1.0);
 //             }
-            double output,output2=0;
-            if(targetTicksPerSecond!=0) {
-                cs.setGoal(new KineticState(0, targetTicksPerSecond));
-                KineticState current = new KineticState(flywheel.getCurrentPosition(), Math.abs(flywheel.getVelocity()));
-                output = cs.calculate(current);
-                output2 = cs.calculate();
-            }
-            else{
-                output=0;
-            }
-
-            flywheel.setPower(output);
-                telemetry.addData("motor current speed",Math.abs(flywheel.getVelocity()));
-                telemetry.addData("target",targetTicksPerSecond);
-                telemetry.addData("output",output);
-                telemetry.addData("output2",output2);
+            shoot();
             double y = -gamepad1.left_stick_y; // Remember, Y stick value is reversed
             double x = gamepad1.left_stick_x * 1.1; // Counteract imperfect strafing
             double rx = gamepad1.right_stick_x;
@@ -125,19 +114,24 @@ public class newteleop extends LinearOpMode {
             RB.setPower(backRightPower);
 
 
+            getball(gamepad2.right_trigger-gamepad2.left_trigger);
 
 
-            Intake.setPower(gamepad2.right_trigger-gamepad2.left_trigger);
-            BackIntake.setPower(gamepad2.right_trigger-gamepad2.left_trigger);
-            ShooterServo.setPower(gamepad2.right_trigger-gamepad2.left_trigger);
+            if(gamepad2.b){
+                pos=0;
+            }
+            else if(gamepad2.a){
+                pos=0.2;
+            }
+            else if(gamepad2.x){
+                pos=0.5;
+            }
+            FlowerServo.setPosition(pos);
 
-
-
-
-            if(gamepad2.left_bumper){
+            if(gamepad2.left_stick_x<0){
                 Rotate.setPower(0.3);
             }
-            else if(gamepad2.right_bumper){
+            else if(gamepad2.left_stick_x>0){
                 Rotate.setPower(-0.3);
             }
             else{
@@ -150,7 +144,7 @@ public class newteleop extends LinearOpMode {
                 targetTicksPerSecond=800;
             }
             if(gamepad2.dpad_right){
-                targetTicksPerSecond=1250;
+                targetTicksPerSecond=1200;
             }
             if(gamepad2.dpad_down){
                 targetTicksPerSecond=0;
@@ -159,5 +153,27 @@ public class newteleop extends LinearOpMode {
             telemetry.update();
 
         }
+    }
+    public void getball(double pow){
+        Intake.setPower(gamepad2.right_trigger-gamepad2.left_trigger);
+//        BackIntake.setPower(gamepad2.right_trigger-gamepad2.left_trigger);
+        ShooterServo.setPower(gamepad2.right_trigger-gamepad2.left_trigger);
+    }
+    public void shoot(){
+        double output,output2=0;
+        if(targetTicksPerSecond!=0) {
+            cs.setGoal(new KineticState(0, targetTicksPerSecond));
+            KineticState current = new KineticState(flywheel.getCurrentPosition(), Math.abs(flywheel.getVelocity()));
+            output = cs.calculate(current);
+            output2 = cs.calculate();
+        }
+        else{
+            output=0;
+        }
+        flywheel.setPower(output);
+        telemetry.addData("motor current speed",Math.abs(flywheel.getVelocity()));
+        telemetry.addData("target",targetTicksPerSecond);
+        telemetry.addData("output",output);
+        telemetry.addData("output2",output2);
     }
 }
