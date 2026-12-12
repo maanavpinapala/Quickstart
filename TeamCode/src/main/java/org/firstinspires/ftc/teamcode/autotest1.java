@@ -23,20 +23,15 @@ public class autotest1 extends LinearOpMode {
         RF = hardwareMap.get(DcMotor.class, "RF");
         LB = hardwareMap.get(DcMotor.class, "LB");
         RB = hardwareMap.get(DcMotor.class, "RB");
-        shooter = hardwareMap.get(DcMotor.class, "shooter");
-        Intake = hardwareMap.get(DcMotor.class, "Intake");
-        Rotate = hardwareMap.get(DcMotor.class, "Rotate");
 
-        BackIntake = hardwareMap.get(CRServo.class, "BackIntake");
+
 
         LB.setDirection(DcMotor.Direction.REVERSE);
         RB.setDirection(DcMotor.Direction.FORWARD);
         LF.setDirection(DcMotor.Direction.REVERSE);
         RF.setDirection(DcMotor.Direction.FORWARD);
 
-        shooter.setDirection(DcMotor.Direction.REVERSE);
 
-        Rotate.setDirection(DcMotor.Direction.FORWARD);
 //        BackIntake.setDirection(CRServo.Direction.FORWARD);
 
 
@@ -44,11 +39,8 @@ public class autotest1 extends LinearOpMode {
         LB.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         RF.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         RB.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        Intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        Rotate.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
-        Intake.setDirection(DcMotor.Direction.FORWARD);
+
 
 
         telemetry.addLine("Robot Ready");
@@ -62,8 +54,13 @@ public class autotest1 extends LinearOpMode {
         Init();
         waitForStart();
 
-        drive_func(1, 0, 0);
-        sleep(1200);
+        drive_func(0, 0.4, 0);
+        sleep(600);
+        drive_func(0,0,0);
+
+        drive_func(0.7, 0, 0);
+        sleep(600);
+        drive_func(0,0,0);
 
     }
     //drive_func(0.5, 0, 0)   forward

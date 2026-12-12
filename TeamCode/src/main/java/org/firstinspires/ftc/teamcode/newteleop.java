@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -15,7 +16,7 @@ import org.intellij.lang.annotations.Flow;
 import dev.nextftc.control.ControlSystem;
 import dev.nextftc.control.KineticState;
 
-
+@Config
 @TeleOp(name = "newteleop")
 public class newteleop extends LinearOpMode {
     private DcMotor LF,RF,LB,RB;
@@ -30,6 +31,7 @@ public class newteleop extends LinearOpMode {
     private Servo FlowerServo;
 
     double speedDivisor = 1;
+    public static int highvel=1300,lowvel=1100,midvel=1200;
 
     public void Init(){
 
@@ -59,7 +61,6 @@ public class newteleop extends LinearOpMode {
         LF.setDirection(DcMotor.Direction.REVERSE);
         RF.setDirection(DcMotor.Direction.FORWARD);
 
-
         Rotate.setDirection(DcMotor.Direction.FORWARD);
         ShooterServo.setDirection(CRServo.Direction.REVERSE);
 
@@ -70,6 +71,7 @@ public class newteleop extends LinearOpMode {
         RB.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         Intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         Rotate.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        flywheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         Intake.setDirection(DcMotor.Direction.FORWARD);
         targetTicksPerSecond=0;
@@ -114,7 +116,7 @@ public class newteleop extends LinearOpMode {
             RB.setPower(backRightPower);
 
 
-            getball(gamepad2.right_trigger-gamepad2.left_trigger);
+            getball(-gamepad2.right_trigger+gamepad2.left_trigger);
 
 
             if(gamepad2.b){
@@ -138,13 +140,13 @@ public class newteleop extends LinearOpMode {
                 Rotate.setPower(0);
             }
             if(gamepad2.dpad_up){
-                targetTicksPerSecond=1600;
+                targetTicksPerSecond=highvel;
             }
             if(gamepad2.dpad_left){
-                targetTicksPerSecond=800;
+                targetTicksPerSecond=lowvel;
             }
             if(gamepad2.dpad_right){
-                targetTicksPerSecond=1200;
+                targetTicksPerSecond=midvel;
             }
             if(gamepad2.dpad_down){
                 targetTicksPerSecond=0;
