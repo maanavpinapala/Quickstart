@@ -133,6 +133,9 @@ public class kirpalautotest extends LinearOpMode {
             // Execute Ivy commands
             Scheduler.execute();
 
+            shooter.setVelocity(250);
+            sleep(4000);
+
             // Position telemetry
             telemetry.addData("x", follower.pose().x());
             telemetry.addData("y", follower.pose().y());
