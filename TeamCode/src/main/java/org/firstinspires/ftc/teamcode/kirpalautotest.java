@@ -19,6 +19,7 @@ import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @Autonomous(name = "kirpalautotest", group = "Autonomous")
@@ -121,20 +122,28 @@ public class kirpalautotest extends LinearOpMode {
 
         if (isStopRequested()) return;
 
+        //Intake.setPower(-1);
+        //BackIntake.setPower(-1);
+        //ShooterServo.setPower(1);
+
+
         // Start autonomous
         schedule(autoRoutine());
 
+
         while (opModeIsActive()) {
 
+
+            Intake.setPower(-1);
+            ShooterServo.setPower(1);
+            shooter.setVelocity(250 , AngleUnit.DEGREES);
+            sleep(2000);
 
             // Update Pedro Pathing
             follower.update();
 
             // Execute Ivy commands
             Scheduler.execute();
-
-            shooter.setVelocity(250);
-            sleep(4000);
 
             // Position telemetry
             telemetry.addData("x", follower.pose().x());
@@ -161,14 +170,15 @@ public class kirpalautotest extends LinearOpMode {
         shooter.setVelocity(0);
     }
 
-    // Pedro Pathing curve
-    public Path path1() {
+        // Pedro Pathing curve
+        public Path path1 () {
 
-        return Paths.curve(
-                start,
-                path1Control1,
-                path1Control2,
-                path1
-        ).linear(start, path1);
-    }
+            return Paths.curve(
+                    start,
+                    path1Control1,
+                    path1Control2,
+                    path1
+            ).linear(start, path1);
+        }
+
 }
